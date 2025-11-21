@@ -1,0 +1,642 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acompanhamento - Mobilidade Urbana</title>
+    <style>
+        #map {
+            height: 100%;
+            border-radius: 16px;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="shortcut icon" href="./img/icone_site.png" type="image/x-icon" />
+  
+    <style>
+      /* Estilos para o tema escuro */
+      .dark .bg-yellow-50 {
+        background-color: #1a202c;
+      }
+      .dark .bg-yellow-500 {
+        background-color: #2d3748;
+      }
+      .dark .text-white {
+        color: #f7fafc;
+      }
+      .dark .text-yellow-800 {
+        color: #f7fafc;
+      }
+      .dark .text-yellow-600 {
+        color: #a0aec0;
+      }
+      .dark .bg-white {
+        background-color: #2d3748;
+      }
+      .dark .border-yellow-200 {
+        border-color: #4a5568;
+      }
+      .dark .divide-yellow-100 > :not([hidden]) ~ :not([hidden]) {
+        border-color: #4a5568;
+      }
+      .dark .hover\:bg-yellow-50:hover {
+        background-color: #4a5568;
+      }
+      .dark .bg-yellow-100 {
+        background-color: #4a5568;
+      }
+
+      /* Animações personalizadas */
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-slide-in-up {
+        animation: slideInUp 0.6s ease-out;
+      }
+
+      /* Card de linha */
+      .linha-card {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .linha-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.2);
+        border-color: #f59e0b;
+      }
+
+      .dark .linha-card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      .dark .linha-card:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+      }
+
+      /* Modal moderno */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        animation: slideInUp 0.4s ease-out;
+      }
+
+      .dark .modal-content {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      /* Botão de horário */
+      .horario-item {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      .horario-item:hover {
+        transform: translateX(4px);
+        box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);
+      }
+
+      .dark .horario-item {
+        background: #4a5568;
+      }
+
+      .horario-btn {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+
+      .horario-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      }
+
+      .horario-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Header moderno */
+      .header-gradient {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      }
+
+      .dark .header-gradient {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      }
+
+      /* Container do mapa */
+      .map-container-wrapper {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+      }
+
+      .dark .map-container-wrapper {
+        background: #2d3748;
+      }
+
+      /* Info panel */
+      .info-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 16px;
+      }
+
+      .dark .info-panel {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      .stop-info-card {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 400px;
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        z-index: 10;
+        display: none; /* Hidden by default */
+      }
+
+      .dark .stop-info-card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+    </style>
+  </head>
+  <body class="bg-yellow-50 min-h-screen dark:bg-gray-900 flex flex-col">
+    <!-- Header -->
+    <header class="header-gradient text-white shadow-lg sticky top-0 z-40">
+      <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="bg-white/20 backdrop-blur-sm p-2 rounded-xl">
+            <i data-feather="map-pin" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold">Acompanhamento de Ônibus</h1>
+            <p class="text-xs opacity-90">Rastreie em tempo real</p>
+          </div>
+        </div>
+        <button
+          onclick="window.location.href='dashboard.html'"
+          class="p-2 rounded-full hover:bg-white/20 transition"
+          title="Voltar"
+        >
+          <i data-feather="arrow-left" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto px-4 py-8 flex-grow flex flex-col animate-slide-in-up">
+      <!-- Título e Descrição -->
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Linhas Disponíveis</h2>
+        <p class="text-gray-600 dark:text-gray-400">Selecione uma linha para acompanhar em tempo real a localização do ônibus</p>
+      </div>
+
+      <!-- Grid de Linhas -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+        <!-- Linha 01 -->
+        <div class="linha-card" onclick="showHorarios('01')">
+          <div class="flex items-start justify-between">
+            <div class="flex-grow">
+              <div class="flex items-center mb-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white font-bold text-sm">01</div>
+                <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">Cristo Rei</h3>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">Terminal Urbano de Chapecó</p>
+            </div>
+            <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Linha 02 -->
+        <div class="linha-card" onclick="showHorarios('02')">
+          <div class="flex items-start justify-between">
+            <div class="flex-grow">
+              <div class="flex items-center mb-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">02</div>
+                <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">Tomazelli</h3>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">Terminal Urbano de Chapecó</p>
+            </div>
+            <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Linha 03 -->
+        <div class="linha-card" onclick="showHorarios('03')">
+          <div class="flex items-start justify-between">
+            <div class="flex-grow">
+              <div class="flex items-center mb-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold text-sm">03</div>
+                <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">Parque das Palmeiras</h3>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">Terminal Urbano de Chapecó</p>
+            </div>
+            <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Linha 04 -->
+        <div class="linha-card" onclick="showHorarios('04')">
+          <div class="flex items-start justify-between">
+            <div class="flex-grow">
+              <div class="flex items-center mb-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">04</div>
+                <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">Vila Real</h3>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">Terminal Urbano de Chapecó</p>
+            </div>
+            <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- Linha 05 -->
+        <div class="linha-card" onclick="showHorarios('05')">
+          <div class="flex items-start justify-between">
+            <div class="flex-grow">
+              <div class="flex items-center mb-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center text-white font-bold text-sm">05</div>
+                <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">Efapi</h3>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">Terminal Urbano de Chapecó</p>
+            </div>
+            <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Horários Modal -->
+    <div id="horariosModal" class="hidden modal-overlay">
+      <div class="modal-content">
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h3 id="linhaTitle" class="text-2xl font-bold text-gray-900 dark:text-white">Horários - Linha 01</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Selecione um horário para acompanhar</p>
+          </div>
+          <button
+            onclick="hideHorarios()"
+            class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 p-2"
+          >
+            <i data-feather="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="horario-item">
+            <span class="font-semibold text-gray-900 dark:text-white">06:00</span>
+            <button onclick="acompanharOnibus(1)" class="horario-btn">
+              <i data-feather="play" class="w-4 h-4 inline mr-1"></i>
+              Acompanhar
+            </button>
+          </div>
+
+          <div class="horario-item">
+            <span class="font-semibold text-gray-900 dark:text-white">07:30</span>
+            <button onclick="acompanharOnibus(1)" class="horario-btn">
+              <i data-feather="play" class="w-4 h-4 inline mr-1"></i>
+              Acompanhar
+            </button>
+          </div>
+
+          <div class="horario-item">
+            <span class="font-semibold text-gray-900 dark:text-white">09:00</span>
+            <button onclick="acompanharOnibus(1)" class="horario-btn">
+              <i data-feather="play" class="w-4 h-4 inline mr-1"></i>
+              Acompanhar
+            </button>
+          </div>
+
+          <div class="horario-item">
+            <span class="font-semibold text-gray-900 dark:text-white">10:30</span>
+            <button onclick="acompanharOnibus(1)" class="horario-btn">
+              <i data-feather="play" class="w-4 h-4 inline mr-1"></i>
+              Acompanhar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Container do Mapa (Inicialmente escondido) -->
+    <div id="map-container" class="hidden flex-grow flex flex-col p-4 bg-yellow-50 dark:bg-gray-900">
+      <div class="mb-4 animate-slide-in-up">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h1 id="map-title" class="text-3xl font-bold text-gray-900 dark:text-white">Acompanhamento em Tempo Real</h1>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Localizando o ônibus...</p>
+          </div>
+          <button
+            onclick="voltarParaLinhas()"
+            class="p-3 rounded-full hover:bg-yellow-600 transition bg-gradient-to-r from-yellow-400 to-orange-500 text-white shadow-lg"
+            title="Voltar para Linhas"
+          >
+            <i data-feather="arrow-left" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <!-- Info Panel -->
+        <div class="info-panel">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Status</p>
+              <p class="text-lg font-bold text-green-600 dark:text-green-400 flex items-center mt-1">
+                <span class="w-2 h-2 bg-green-600 rounded-full mr-2 animate-pulse"></span>
+                Em Rota
+              </p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Velocidade</p>
+              <p id="speed" class="text-lg font-bold text-gray-900 dark:text-white mt-1">-- km/h</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Passageiros</p>
+              <p id="passengers" class="text-lg font-bold text-gray-900 dark:text-white mt-1">-- / 50</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Próxima Parada</p>
+              <p id="next-stop" class="text-lg font-bold text-gray-900 dark:text-white mt-1">--</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa -->
+      <div class="map-container-wrapper flex-grow relative">
+        <div id="map" style="height: 100%;"></div>
+        <div id="stop-info-card" class="stop-info-card">
+            <div class="flex items-center mb-2">
+                <i data-feather="map-pin" class="w-5 h-5 text-green-500 mr-2"></i>
+                <h3 id="stop-name" class="font-bold text-lg">Nome da Parada</h3>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Distância do ônibus: <span id="stop-distance">--</span></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      feather.replace();
+
+      function showHorarios(linha) {
+        document.getElementById("linhaTitle").textContent = `Horários - Linha ${linha}`;
+        document.getElementById("horariosModal").classList.remove("hidden");
+      }
+
+      function hideHorarios() {
+        document.getElementById("horariosModal").classList.add("hidden");
+      }
+
+      function acompanharOnibus(busId) {
+        hideHorarios();
+        document.getElementById("main-content").classList.add("hidden");
+        document.getElementById("map-container").classList.remove("hidden");
+        initMap(busId);
+      }
+
+      function voltarParaLinhas() {
+        document.getElementById("main-content").classList.remove("hidden");
+        document.getElementById("map-container").classList.add("hidden");
+      }
+    </script>
+  
+    <script>
+      // Script de inicialização do tema
+      function applyTheme(isDark) {
+        const html = document.documentElement;
+        if (isDark) {
+          html.classList.add('dark');
+        } else {
+          html.classList.remove('dark');
+        }
+      }
+
+      const savedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let isDark = savedTheme === 'dark' || (savedTheme === null && prefersDark);
+      applyTheme(isDark);
+    </script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        let map;
+        let busMarker;
+        let routePolyline;
+        let destinationMarker;
+        let stopMarkers = [];
+        let currentBusId;
+        let googleMapsScript;
+
+        function initMap(busId) {
+            currentBusId = busId;
+            document.getElementById("map-title").textContent = `Acompanhamento do Ônibus ${busId}`;
+
+            const initialPosition = { lat: -27.10597, lng: -52.61336 }; 
+
+            if (!map) {
+                map = new google.maps.Map(document.getElementById("map"), {
+                    zoom: 15,
+                    center: initialPosition,
+                    styles: [
+                        {
+                            "featureType": "all",
+                            "elementType": "labels.text.fill",
+                            "stylers": [{"color": "#616161"}]
+                        }
+                    ]
+                });
+            } else {
+                map.setCenter(initialPosition);
+            }
+
+            if (busMarker) busMarker.setMap(null);
+            if (routePolyline) routePolyline.setMap(null);
+            if (destinationMarker) destinationMarker.setMap(null);
+            stopMarkers.forEach(marker => marker.setMap(null));
+            stopMarkers = [];
+
+            busMarker = new google.maps.Marker({
+                position: initialPosition,
+                map: map,
+                title: `Ônibus ${busId} em Rota`,
+                icon: {
+                    url: "./img/bus_auto.webp",
+                    scaledSize: new google.maps.Size(40, 40)
+                }
+            });
+
+            if (typeof socket === 'undefined') {
+                window.socket = io('http://' + document.domain + ':' + location.port + '/tracking');
+
+                socket.on('connect', () => {
+                    console.log('Conectado ao servidor de rastreamento em tempo real.');
+                });
+
+                socket.on('location_update', (data) => {
+                    if (data.bus_id == currentBusId) {
+                        console.log('Nova localização recebida:', data);
+                        const newPosition = new google.maps.LatLng(data.latitude, data.longitude);
+                        if (busMarker) {
+                            busMarker.setPosition(newPosition);
+                            map.panTo(newPosition);
+                        }
+
+                        if (data.next_stop) {
+                            document.getElementById('next-stop').textContent = data.next_stop.name;
+                            document.getElementById('stop-distance').textContent = `${Math.round(data.distance_to_stop)} metros`;
+                        }
+                    }
+                });
+            }
+
+            fetchRoute(busId);
+        }
+
+        function fetchRoute(busId) {
+            fetch(`/api/route/${busId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.polyline) {
+                        const path = google.maps.geometry.encoding.decodePath(data.polyline);
+                        
+                        routePolyline = new google.maps.Polyline({
+                            path: path,
+                            geodesic: true,
+                            strokeColor: "#16a34a",
+                            strokeOpacity: 0.8,
+                            strokeWeight: 6,
+                            map: map,
+                        });
+
+                        const destinationPosition = path[path.length - 1];
+                        
+                        destinationMarker = new google.maps.Marker({
+                            position: destinationPosition,
+                            map: map,
+                            title: `Destino da Linha ${busId}`,
+                            icon: {
+                                url: "https://maps.google.com/mapfiles/ms/icons/flag.png",
+                                scaledSize: new google.maps.Size(32, 32)
+                            }
+                        });
+
+                        if (data.stop_points) {
+                            console.log('Pontos de parada recebidos:', data.stop_points);
+                            if (!map) {
+                                console.error('Erro: O objeto do mapa não está definido ao tentar adicionar marcadores de parada.');
+                                return;
+                            }
+                            data.stop_points.forEach(stop => {
+                                const stopMarker = new google.maps.Marker({
+                                    position: { lat: stop.latitude, lng: stop.longitude },
+                                    map: map,
+                                    title: stop.name,
+                                    icon: {
+                                        url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png', // Ícone de ponto de parada
+                                        scaledSize: new google.maps.Size(32, 32)
+                                    }
+                                });
+
+                                stopMarker.addListener('click', () => {
+                                    document.getElementById('stop-name').textContent = stop.name;
+                                    document.getElementById('stop-info-card').style.display = 'block';
+                                });
+
+                                stopMarkers.push(stopMarker);
+                            });
+                        }
+
+                    } else {
+                        console.error('Erro ao buscar rota:', data.error);
+                    }
+                })
+                .catch(error => console.error('Erro de rede ao buscar rota:', error));
+        }
+
+        function loadGoogleMapsAPI() {
+            if (!googleMapsScript) {
+                googleMapsScript = document.createElement('script');
+                googleMapsScript.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyDBGS1Qx2M6jWsgtRoT_dxkaB9-_-Wq0E8&callback=initMapWrapper&libraries=geometry`;
+                googleMapsScript.async = true;
+                googleMapsScript.defer = true;
+                document.head.appendChild(googleMapsScript);
+            }
+        }
+
+        function initMapWrapper() {
+            // Esta função wrapper é necessária para o callback da API do Google
+        }
+
+        // Carrega a API do Google Maps quando a página é carregada
+        window.onload = loadGoogleMapsAPI;
+    </script>
+  </body>
+</html>
