@@ -1,0 +1,618 @@
+{% extends "layouts/_base.html" %}
+
+{% block title %}Gerenciar Motoristas - Mobilidade Urbana{% endblock %}
+{% block description %}Painel administrativo BuzzApp para cadastro e gestão de motoristas da frota.{% endblock %}
+
+{% block extra_css %}
+    <style>
+      /* Animações personalizadas */
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-slide-in-up {
+        animation: slideInUp 0.6s ease-out;
+      }
+
+      /* Botão moderno */
+      .btn-primary {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 16px rgba(245, 158, 11, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(245, 158, 11, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      /* Tabela moderna */
+      .table-modern {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .dark .table-modern {
+        background: #2d3748;
+      }
+
+      .table-modern thead {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+      }
+
+      .table-modern tbody tr {
+        border-bottom: 1px solid #fef3c7;
+        transition: all 0.3s ease;
+      }
+
+      .dark .table-modern tbody tr {
+        border-bottom-color: #4a5568;
+      }
+
+      .table-modern tbody tr:hover {
+        background-color: #fef3c7;
+      }
+
+      .dark .table-modern tbody tr:hover {
+        background-color: #4a5568;
+      }
+
+      /* Search container */
+      .search-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 16px;
+        color: #f59e0b;
+        pointer-events: none;
+      }
+
+      .search-input {
+        padding-left: 48px;
+      }
+
+      /* Header gradient */
+      .header-gradient {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      }
+
+      .dark .header-gradient {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% include 'layouts/_sidebar.html' %}
+    {% include 'layouts/_header.html' %}
+    
+    <div id="adminContent" class="hidden">
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Formulário de Cadastro -->
+        <div class="lg:col-span-1 animate-slide-in-up">
+          <div class="card-modern p-8">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2" id="formTitle">
+              Novo Motorista
+            </h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">Preencha os dados para adicionar um novo motorista à frota</p>
+            
+            <form id="driverForm" class="space-y-4">
+              <input type="hidden" id="driverId" name="driverId" value="">
+              
+              <div>
+                <label for="name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Nome Completo</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  required
+                  class="input-modern w-full"
+                  placeholder="Ex: João da Silva"
+                />
+              </div>
+
+              <div>
+                <label for="email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  required
+                  class="input-modern w-full"
+                  placeholder="Ex: joao@empresa.com"
+                />
+              </div>
+
+              <div>
+                <label for="cpf" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">CPF</label>
+                <input
+                  type="text"
+                  id="cpf"
+                  name="cpf"
+                  required
+                  maxlength="14"
+                  class="input-modern w-full"
+                  placeholder="Ex: 000.000.000-00"
+                />
+              </div>
+
+              <div>
+                <label for="cnh" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">CNH</label>
+                <input
+                  type="text"
+                  id="cnh"
+                  name="cnh"
+                  required
+                  maxlength="11"
+                  class="input-modern w-full"
+                  placeholder="Ex: 00000000000"
+                />
+              </div>
+
+              <div>
+                <label for="bus_line" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Linha do Ônibus</label>
+                <select
+                  id="bus_line"
+                  name="bus_line"
+                  required
+                  class="input-modern w-full"
+                >
+                  <option value="">Selecione a Linha</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="code" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Código de Motorista</label>
+                <input
+                  type="text"
+                  id="code"
+                  name="code"
+                  required
+                  class="input-modern w-full"
+                  placeholder="Ex: MTR12345"
+                />
+              </div>
+
+              <button
+                type="submit"
+                id="submitButton"
+                class="btn-primary w-full flex items-center justify-center gap-2"
+              >
+                <i data-feather="plus-circle" class="w-5 h-5"></i>
+                Adicionar Motorista
+              </button>
+
+              <button
+                type="button"
+                id="cancelEditButton"
+                class="w-full py-3 px-4 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition hidden"
+                onclick="resetForm()"
+              >
+                Cancelar Edição
+              </button>
+
+              <div id="message" class="mt-4 p-4 rounded-lg text-sm font-medium hidden"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista de Motoristas -->
+        <div class="lg:col-span-2 animate-slide-in-up" style="animation-delay: 0.1s;">
+          <!-- Barra de Pesquisa -->
+          <div class="mb-6">
+            <div class="search-container">
+              <i data-feather="search" class="search-icon w-5 h-5"></i>
+              <input
+                type="text"
+                id="searchCPF"
+                placeholder="Pesquisar por CPF..."
+                class="input-modern search-input w-full"
+              />
+            </div>
+            <p class="text-xs text-gray-600 dark:text-gray-400 mt-2">Digite o CPF para filtrar motoristas cadastrados</p>
+          </div>
+
+          <!-- Tabela de Motoristas -->
+          <div class="table-modern overflow-x-auto">
+            <table class="w-full">
+              <thead>
+                <tr>
+                  <th class="py-4 px-6 text-left font-semibold">Nome</th>
+                  <th class="py-4 px-6 text-left font-semibold hidden sm:table-cell">Email</th>
+                  <th class="py-4 px-6 text-left font-semibold hidden md:table-cell">CPF</th>
+                  <th class="py-4 px-6 text-left font-semibold hidden lg:table-cell">CNH</th>
+                  <th class="py-4 px-6 text-left font-semibold hidden sm:table-cell">Linha</th>
+                  <th class="py-4 px-6 text-left font-semibold">Código</th>
+                  <th class="py-4 px-6 text-center font-semibold">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="driversTableBody">
+                <!-- Os motoristas serão inseridos aqui dinamicamente -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mensagem de Nenhum Motorista -->
+          <div id="noDriversMessage" class="bg-gradient-to-br from-yellow-100 to-orange-100 dark:from-gray-700 dark:to-gray-600 border-l-4 border-yellow-500 text-gray-800 dark:text-gray-200 px-6 py-4 rounded-lg text-center mt-6 hidden">
+            <i data-feather="inbox" class="w-8 h-8 mx-auto mb-2 text-yellow-600 dark:text-yellow-400"></i>
+            <p class="font-semibold">Nenhum motorista cadastrado</p>
+            <p class="text-sm opacity-75">Comece adicionando um novo motorista usando o formulário ao lado</p>
+          </div>
+
+          <!-- Mensagem de Nenhum Resultado na Pesquisa -->
+          <div id="noSearchResultsMessage" class="bg-gradient-to-br from-blue-100 to-blue-50 dark:from-gray-700 dark:to-gray-600 border-l-4 border-blue-500 text-gray-800 dark:text-gray-200 px-6 py-4 rounded-lg text-center mt-6 hidden">
+            <i data-feather="search" class="w-8 h-8 mx-auto mb-2 text-blue-600 dark:text-blue-400"></i>
+            <p class="font-semibold">Nenhum motorista encontrado</p>
+            <p class="text-sm opacity-75">Tente outro CPF ou limpe a busca</p>
+          </div>
+        </div>
+      </div>
+    </main>
+    </div> <!-- /adminContent -->
+
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+      feather.replace();
+
+      let editingDriverId = null;
+      let allDrivers = [];
+
+      // Função de Logout
+      async function logout() {
+        try {
+          await fetch("/api/logout", {
+            method: "POST",
+            credentials: "include",
+          });
+          window.location.href = "{{ url_for('views.index') }}";
+        } catch (error) {
+          console.error("Erro ao fazer logout:", error);
+          window.location.href = "{{ url_for('views.index') }}";
+        }
+      }
+
+      // Função para verificar o status de admin
+      async function checkAdminStatus() {
+        try {
+          const response = await fetch("/api/profile", {
+            method: "GET",
+            credentials: "include",
+          });
+
+          if (response.status === 401) {
+            window.location.href = "{{ url_for('views.login') }}";
+            return;
+          }
+
+          const user = await response.json();
+          if (user.role !== 'admin') {
+            window.location.href = "{{ url_for('views.dashboard') }}";
+          } else {
+            document.getElementById('adminContent').classList.remove("hidden");
+          }
+        } catch (error) {
+          console.error("Erro ao verificar status de admin:", error);
+          window.location.href = "{{ url_for('views.login') }}";
+        }
+      }
+
+      // Função para carregar e exibir motoristas
+      async function loadDrivers() {
+        try {
+          const response = await fetch('/api/admin/drivers', {
+            method: 'GET',
+            credentials: 'include',
+          });
+
+          if (!response.ok) {
+            throw new Error('Erro ao carregar motoristas');
+          }
+
+          allDrivers = await response.json();
+          displayDrivers(allDrivers);
+        } catch (error) {
+          console.error('Erro ao carregar motoristas:', error);
+          document.getElementById('driversTableBody').innerHTML = '';
+          document.getElementById('noDriversMessage').classList.remove('hidden');
+        }
+      }
+
+      // Função para exibir motoristas na tabela
+      function displayDrivers(drivers) {
+        const driversTableBody = document.getElementById('driversTableBody');
+        const noDriversMessage = document.getElementById('noDriversMessage');
+        const noSearchResultsMessage = document.getElementById('noSearchResultsMessage');
+        
+        driversTableBody.innerHTML = '';
+        
+        if (!drivers || drivers.length === 0) {
+          noDriversMessage.classList.remove('hidden');
+          noSearchResultsMessage.classList.add('hidden');
+          return;
+        }
+
+        noDriversMessage.classList.add('hidden');
+        noSearchResultsMessage.classList.add('hidden');
+
+        drivers.forEach(driver => {
+          const row = driversTableBody.insertRow();
+          row.className = 'transition hover:bg-opacity-50';
+          
+          row.innerHTML = `
+            <td class="py-4 px-6 text-gray-900 dark:text-white font-medium">${driver.name}</td>
+            <td class="py-4 px-6 text-gray-700 dark:text-gray-300 hidden sm:table-cell text-sm">${driver.email}</td>
+            <td class="py-4 px-6 text-gray-700 dark:text-gray-300 hidden md:table-cell font-mono text-sm">${driver.cpf}</td>
+            <td class="py-4 px-6 text-gray-700 dark:text-gray-300 hidden lg:table-cell font-mono text-sm">${driver.cnh}</td>
+            <td class="py-4 px-6 text-gray-700 dark:text-gray-300 hidden sm:table-cell text-sm">${driver.bus_line}</td>
+            <td class="py-4 px-6 text-gray-700 dark:text-gray-300 font-mono text-sm">${driver.code}</td>
+            <td class="py-4 px-6 text-center">
+              <div class="flex justify-center gap-2">
+                <button
+                  onclick="editDriver('${driver.id}')"
+                  class="p-2 text-blue-500 hover:bg-blue-100 dark:hover:bg-blue-900 rounded-lg transition"
+                  title="Editar motorista"
+                >
+                  <i data-feather="edit" class="w-5 h-5"></i>
+                </button>
+                <button
+                  onclick="deleteDriver('${driver.id}')"
+                  class="p-2 text-red-500 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition"
+                  title="Remover motorista"
+                >
+                  <i data-feather="trash-2" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </td>
+          `;
+        });
+
+        feather.replace();
+      }
+
+      // Função para filtrar motoristas por CPF
+      function filterDriversByCPF(cpf) {
+        if (!cpf.trim()) {
+          displayDrivers(allDrivers);
+          return;
+        }
+
+        const filtered = allDrivers.filter(driver => 
+          driver.cpf.toLowerCase().includes(cpf.toLowerCase())
+        );
+
+        if (filtered.length === 0) {
+          document.getElementById('driversTableBody').innerHTML = '';
+          document.getElementById('noSearchResultsMessage').classList.remove('hidden');
+          document.getElementById('noDriversMessage').classList.add('hidden');
+        } else {
+          document.getElementById('noSearchResultsMessage').classList.add('hidden');
+          displayDrivers(filtered);
+        }
+      }
+
+      // Listener para o campo de pesquisa
+      document.getElementById('searchCPF').addEventListener('input', function(e) {
+        filterDriversByCPF(e.target.value);
+      });
+
+      // Função para preencher o formulário para edição
+      async function editDriver(driverId) {
+        try {
+          const response = await fetch(`/api/admin/drivers/${driverId}`, {
+            method: 'GET',
+            credentials: 'include',
+          });
+
+          if (!response.ok) {
+            throw new Error('Erro ao buscar dados do motorista para edição');
+          }
+
+          const driver = await response.json();
+          
+          document.getElementById('driverId').value = driver.id;
+          document.getElementById('name').value = driver.name;
+          document.getElementById('email').value = driver.email;
+          document.getElementById('cpf').value = driver.cpf;
+          document.getElementById('cnh').value = driver.cnh;
+          
+          const busLineSelect = document.getElementById('bus_line');
+          let found = false;
+          for (let i = 0; i < busLineSelect.options.length; i++) {
+            if (busLineSelect.options[i].value === driver.bus_line) {
+              busLineSelect.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            const option = document.createElement('option');
+            option.value = driver.bus_line;
+            option.textContent = driver.bus_line;
+            busLineSelect.appendChild(option);
+            busLineSelect.value = driver.bus_line;
+          }
+          document.getElementById('code').value = driver.code;
+
+          editingDriverId = driver.id;
+          document.getElementById('formTitle').textContent = 'Editar Motorista';
+          document.getElementById('submitButton').textContent = 'Salvar Alterações';
+          document.getElementById('submitButton').innerHTML = '<i data-feather="save" class="w-5 h-5"></i> Salvar Alterações';
+          document.getElementById('cancelEditButton').classList.remove('hidden');
+          document.getElementById('message').classList.add('hidden');
+          
+          feather.replace();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        } catch (error) {
+          console.error('Erro ao editar motorista:', error);
+          alert('Erro ao carregar dados do motorista para edição.');
+        }
+      }
+
+      // Função para resetar o formulário
+      function resetForm() {
+        editingDriverId = null;
+        document.getElementById('driverForm').reset();
+        document.getElementById('driverId').value = '';
+        document.getElementById('formTitle').textContent = 'Novo Motorista';
+        document.getElementById('submitButton').textContent = 'Adicionar Motorista';
+        document.getElementById('submitButton').innerHTML = '<i data-feather="plus-circle" class="w-5 h-5"></i> Adicionar Motorista';
+        document.getElementById('cancelEditButton').classList.add('hidden');
+        document.getElementById('message').classList.add('hidden');
+        document.getElementById('searchCPF').value = '';
+        filterDriversByCPF('');
+        feather.replace();
+      }
+
+      // Função para deletar motorista
+      async function deleteDriver(driverId) {
+        if (!confirm('Tem certeza que deseja remover este motorista?')) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/admin/drivers/${driverId}`, {
+            method: 'DELETE',
+            credentials: 'include',
+          });
+
+          const messageElement = document.getElementById('message');
+          messageElement.classList.remove('hidden', 'text-green-600', 'text-red-600', 'bg-green-100', 'bg-red-100');
+
+          if (response.ok) {
+            loadDrivers();
+            
+            messageElement.textContent = '✓ Motorista removido com sucesso!';
+            messageElement.classList.add('text-green-600', 'bg-green-100', 'border-l-4', 'border-green-500');
+            
+            setTimeout(() => {
+              messageElement.classList.add('hidden');
+            }, 3000);
+          } else {
+            const data = await response.json();
+            messageElement.textContent = '✗ ' + (data.error || 'Erro ao remover motorista.');
+            messageElement.classList.add('text-red-600', 'bg-red-100', 'border-l-4', 'border-red-500');
+          }
+        } catch (error) {
+          console.error('Erro ao remover motorista:', error);
+          alert('Erro de conexão com o servidor.');
+        }
+      }
+
+      // Função para enviar o formulário
+      document.getElementById('driverForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const driverId = document.getElementById('driverId').value;
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const cpf = document.getElementById('cpf').value;
+        const cnh = document.getElementById('cnh').value;
+        const bus_line = document.getElementById('bus_line').value;
+        const code = document.getElementById('code').value;
+        const messageElement = document.getElementById('message');
+
+        messageElement.classList.add('hidden');
+        messageElement.classList.remove('text-green-600', 'text-red-600', 'bg-green-100', 'bg-red-100');
+
+        const method = driverId ? 'PUT' : 'POST';
+        const url = driverId ? `/api/admin/drivers/${driverId}` : '/api/admin/drivers';
+
+        try {
+          const response = await fetch(url, {
+            method: method,
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+            body: JSON.stringify({ name, email, cpf, cnh, bus_line, code })
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            messageElement.textContent = '✓ ' + data.message;
+            messageElement.classList.add('text-green-600', 'bg-green-100', 'border-l-4', 'border-green-500');
+            
+            resetForm();
+            loadDrivers();
+          } else {
+            messageElement.textContent = '✗ ' + (data.error || `Erro ao ${driverId ? 'editar' : 'adicionar'} motorista.`);
+            messageElement.classList.add('text-red-600', 'bg-red-100', 'border-l-4', 'border-red-500');
+          }
+        } catch (error) {
+          console.error('Erro ao enviar formulário:', error);
+          messageElement.textContent = '✗ Erro de conexão com o servidor.';
+          messageElement.classList.add('text-red-600', 'bg-red-100', 'border-l-4', 'border-red-500');
+        } finally {
+          messageElement.classList.remove('hidden');
+        }
+      });
+
+      // Função para carregar as linhas de ônibus
+      async function loadBusLines() {
+        try {
+          const response = await fetch('/api/routes', {
+            method: 'GET',
+            credentials: 'include',
+          });
+
+          if (!response.ok) {
+            throw new Error('Erro ao carregar linhas de ônibus');
+          }
+
+          const busLines = await response.json();
+          const selectElement = document.getElementById('bus_line');
+          
+          selectElement.innerHTML = '<option value="">Selecione a Linha</option>';
+
+          busLines.forEach(line => {
+            const option = document.createElement('option');
+            const lineValue = `${line.route_number} - ${line.route_name}`;
+            option.value = lineValue;
+            option.textContent = lineValue;
+            selectElement.appendChild(option);
+          });
+
+        } catch (error) {
+          console.error('Erro ao carregar linhas de ônibus:', error);
+        }
+      }
+
+      // Inicialização
+      document.addEventListener('DOMContentLoaded', function() {
+        checkAdminStatus();
+        loadBusLines();
+        loadDrivers();
+      });
+    </script>
+{% endblock %}

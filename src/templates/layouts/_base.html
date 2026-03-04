@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}BuzzApp{% endblock %}</title>
+    <meta name="description" content="{% block description %}Sistema de Mobilidade Urbana BuzzApp{% endblock %}" />
+
+    <!-- Tailwind (sem defer — configura antes do corpo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = { darkMode: "class" };
+    </script>
+
+    <!-- Feather Icons (sem defer — páginas chamam feather.replace() inline) -->
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/icone_site.png') }}" type="image/x-icon" />
+
+    <!-- CSS Global -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}" />
+
+    {% block extra_css %}{% endblock %}
+
+    <!-- tema: SEM defer — deve rodar antes do body para evitar flash de tema errado -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+
+    <!-- UI e Notificações: COM defer — não bloqueiam o render -->
+    <script defer src="{{ url_for('static', filename='js/ui_components.js') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+
+  </head>
+  <body class="bg-yellow-50 dark:bg-gray-900 min-h-screen flex flex-col {% block extra_body_class %}{% endblock %}">
+
+    {% block content %}
+    {% endblock %}
+
+    {% block extra_js %}{% endblock %}
+
+    <!-- feather.replace() único — roda após scripts deferred e DOM completo -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        if (typeof feather !== 'undefined') feather.replace();
+      });
+    </script>
+  </body>
+</html>
+

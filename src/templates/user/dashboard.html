@@ -1,0 +1,650 @@
+{% extends "layouts/_base.html" %}
+
+{% block title %}Dashboard - Mobilidade Urbana{% endblock %}
+{% block description %}Painel de Controle BuzzApp. Visualize estatísticas, cadastre veículos, gerencie cartões de transporte e linhas de ônibus.{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='notifications.css') }}" />
+    <style>
+      .bg-bus {
+        background-image: url("http://static.photos/transport/1200x630/4");
+        background-size: cover;
+        background-position: center;
+      }
+
+      .text-2xl {
+        padding-left: 50px;
+      }
+
+      .text-xs {
+        padding-left: 50px;
+      }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% include 'layouts/_sidebar.html' %}
+    {% include 'layouts/_header.html' %}
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+      <!-- Card de Saldo -->
+      <div class="mb-8 animate-fade-in">
+        <div
+          class="bg-gradient-to-br from-yellow-400 via-orange-400 to-orange-500 rounded-3xl shadow-2xl p-8 text-white relative overflow-hidden hover-lift"
+        >
+          <!-- Decorative circles -->
+          <div
+            class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"
+          ></div>
+          <div
+            class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"
+          ></div>
+
+          <div class="relative z-10">
+            <div class="flex items-start justify-between mb-6">
+              <div>
+                <p
+                  class="text-sm font-medium opacity-90 mb-2 flex items-center"
+                >
+                  <i data-feather="credit-card" class="w-4 h-4 mr-2"></i>
+                  Saldo do Cartão
+                </p>
+                <p
+                  id="cardBalance"
+                  class="text-5xl font-bold text-shadow-lg mb-1"
+                >
+                  R$ 0,00
+                </p>
+                <p class="text-xs opacity-75">Atualizado agora</p>
+              </div>
+              <div
+                class="bg-white/20 backdrop-blur-sm p-4 rounded-2xl animate-float"
+              >
+                <i data-feather="wallet" class="w-10 h-10"></i>
+              </div>
+            </div>
+            <div class="flex gap-3">
+              <button
+                onclick="window.location.href='{{ url_for('views.recarga') }}'"
+                class="flex-1 bg-white text-orange-600 px-6 py-3 rounded-xl font-semibold hover:bg-orange-50 transition-all hover-lift shadow-lg"
+              >
+                <span class="flex items-center justify-center">
+                  <i data-feather="plus-circle" class="w-5 h-5 mr-2"></i>
+                  Recarregar
+                </span>
+              </button>
+              <button
+                onclick="document.getElementById('sidebarRechargeHistory').click()"
+                class="bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/30 transition-all hover-scale"
+              >
+                <i data-feather="clock" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card Recarga -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.1s">
+          <div class="bg-gradient-to-br from-yellow-400 to-orange-500 p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+            <i data-feather="credit-card" class="w-12 h-12 text-white relative z-10 group-hover:scale-110 transition-transform"></i>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 transition-colors">
+              Recarga de Cartão
+            </h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Recarregue seu cartão de transporte de forma rápida e segura.
+            </p>
+            <button onclick="window.location.href='{{ url_for('views.recarga') }}'" class="w-full py-3 px-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-xl font-semibold hover:shadow-xl transition-all hover-lift">
+              <span class="flex items-center justify-center">
+                <span>Acessar</span>
+                <i data-feather="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Acompanhamento -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.2s">
+          <div class="bg-gradient-to-br from-blue-400 to-blue-600 p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+            <i data-feather="map-pin" class="w-12 h-12 text-white relative z-10 group-hover:scale-110 transition-transform"></i>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors">
+              Acompanhamento de Ônibus
+            </h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Acompanhe em tempo real a localização dos ônibus das linhas disponíveis.
+            </p>
+            <button onclick="window.location.href='{{ url_for('views.acompanhamento') }}'" class="w-full py-3 px-4 bg-gradient-to-r from-blue-400 to-blue-600 text-white rounded-xl font-semibold hover:shadow-xl transition-all hover-lift">
+              <span class="flex items-center justify-center">
+                <span>Acessar</span>
+                <i data-feather="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Rota -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.3s">
+          <div class="bg-gradient-to-br from-green-400 to-green-600 p-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10"></div>
+            <i data-feather="navigation" class="w-12 h-12 text-white relative z-10 group-hover:scale-110 transition-transform"></i>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-green-600 transition-colors">
+              Planejamento de Rota
+            </h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Planeje sua rota de forma eficiente com nossas sugestões de trajeto.
+            </p>
+            <button onclick="window.location.href='{{ url_for('views.rota') }}'" class="w-full py-3 px-4 bg-gradient-to-r from-green-400 to-green-600 text-white rounded-xl font-semibold hover:shadow-xl transition-all hover-lift">
+              <span class="flex items-center justify-center">
+                <span>Acessar</span>
+                <i data-feather="arrow-right" class="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Cards (Hidden by default) -->
+      <div id="adminCards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 hidden">
+        <div class="col-span-1 md:col-span-3">
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2"><i data-feather="shield" class="w-6 h-6 inline mr-2 text-yellow-500"></i>Painel Administrativo</h2>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">Gestão do sistema centralizado de mobilidade urbana.</p>
+        </div>
+
+        <!-- Card Frota Admin -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.4s">
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-orange-600 transition-colors">
+              <i data-feather="truck" class="w-5 h-5 inline mr-2"></i>Frota de Veículos
+            </h3>
+            <div id="skeleton-vehicles" class="animate-pulse space-y-2 mb-4 hidden">
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+            </div>
+            <p id="stat-vehicles" class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Buscando informações da frota...
+            </p>
+            <button onclick="window.location.href='{{ url_for('views.add_vehicle') }}'" class="w-full py-2 px-4 border-2 border-orange-500 text-orange-600 dark:text-orange-400 rounded-xl font-semibold hover:bg-orange-500 hover:text-white transition-all">
+              Acessar Módulo
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Motoristas Admin -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.5s">
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-blue-600 transition-colors">
+              <i data-feather="users" class="w-5 h-5 inline mr-2"></i>Motoristas
+            </h3>
+            <div id="skeleton-drivers" class="animate-pulse space-y-2 mb-4 hidden">
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+            </div>
+            <p id="stat-drivers" class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Buscando informações de motoristas...
+            </p>
+            <button onclick="window.location.href='{{ url_for('views.add_driver') }}'" class="w-full py-2 px-4 border-2 border-blue-500 text-blue-600 dark:text-blue-400 rounded-xl font-semibold hover:bg-blue-500 hover:text-white transition-all">
+              Acessar Módulo
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Linhas Admin -->
+        <div class="group card-modern hover-lift animate-fade-in overflow-hidden" style="animation-delay: 0.6s">
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-green-600 transition-colors">
+              <i data-feather="map" class="w-5 h-5 inline mr-2"></i>Linhas e Rotas
+            </h3>
+            <div id="skeleton-routes" class="animate-pulse space-y-2 mb-4 hidden">
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+              <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+            </div>
+            <p id="stat-routes" class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+              Buscando informações das linhas...
+            </p>
+            <button class="w-full py-2 px-4 bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded-xl font-semibold cursor-not-allowed">
+              Módulo em Breve
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+      feather.replace();
+
+      // Controle da Sidebar
+      const menuToggle = document.getElementById("menuToggle");
+      const sidebar = document.getElementById("sidebar");
+      const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+      // Abrir sidebar ao passar o mouse sobre o menu toggle
+      menuToggle.addEventListener("mouseenter", function () {
+        sidebar.classList.add("open");
+        sidebarOverlay.classList.add("active");
+      });
+
+      // Manter sidebar aberta quando o mouse está sobre ela
+      sidebar.addEventListener("mouseenter", function () {
+        sidebar.classList.add("open");
+        sidebarOverlay.classList.add("active");
+      });
+
+      // Fechar sidebar quando o mouse sai dela
+      sidebar.addEventListener("mouseleave", function () {
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("active");
+      });
+
+      // Fechar sidebar ao clicar no overlay
+      sidebarOverlay.addEventListener("click", function () {
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("active");
+      });
+
+      // Controle do Modal de Histórico de Recarga
+      const rechargeHistoryModal = document.getElementById(
+        "rechargeHistoryModal"
+      );
+      const sidebarRechargeHistory = document.getElementById(
+        "sidebarRechargeHistory"
+      );
+      const closeHistoryModal = document.getElementById("closeHistoryModal");
+
+      // Abrir modal de histórico
+      sidebarRechargeHistory.addEventListener("click", function (e) {
+        e.preventDefault();
+        rechargeHistoryModal.classList.add("active");
+        sidebar.classList.remove("open");
+        sidebarOverlay.classList.remove("active");
+        loadRechargeHistory();
+        setTimeout(() => feather.replace(), 100);
+      });
+
+      // Fechar modal
+      closeHistoryModal.addEventListener("click", function () {
+        rechargeHistoryModal.classList.remove("active");
+      });
+
+      // Fechar modal ao clicar fora
+      rechargeHistoryModal.addEventListener("click", function (e) {
+        if (e.target === rechargeHistoryModal) {
+          rechargeHistoryModal.classList.remove("active");
+        }
+      });
+
+      // Função para carregar o histórico de recargas
+      async function loadRechargeHistory() {
+        const historyList = document.getElementById("rechargeHistoryList");
+
+        try {
+          const response = await fetch("/api/recharge-history", {
+            method: "GET",
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            displayRechargeHistory(data.recharges || []);
+          } else if (response.status === 401) {
+            window.location.href = "login.html";
+          } else {
+            // Se a API não existir, usar dados de exemplo do localStorage
+            const mockData = getMockRechargeHistory();
+            displayRechargeHistory(mockData);
+          }
+        } catch (error) {
+          console.error("Erro ao carregar histórico:", error);
+          // Usar dados de exemplo em caso de erro
+          const mockData = getMockRechargeHistory();
+          displayRechargeHistory(mockData);
+        }
+      }
+
+      // Função para exibir o histórico
+      function displayRechargeHistory(recharges) {
+        const historyList = document.getElementById("rechargeHistoryList");
+
+        if (recharges.length === 0) {
+          historyList.innerHTML = `
+            <div class="text-center text-yellow-600 dark:text-yellow-400 py-8">
+              <i data-feather="inbox" class="w-12 h-12 inline mb-2"></i>
+              <p class="text-lg">Nenhuma recarga encontrada</p>
+              <p class="text-sm mt-2">Suas recargas aparecerão aqui</p>
+            </div>
+          `;
+        } else {
+          historyList.innerHTML = recharges
+            .map((recharge) => {
+              const statusClass =
+                recharge.status === "completed"
+                  ? "text-green-600 dark:text-green-400"
+                  : recharge.status === "pending"
+                  ? "text-yellow-600 dark:text-yellow-400"
+                  : "text-red-600 dark:text-red-400";
+              const statusText =
+                recharge.status === "completed"
+                  ? "Concluída"
+                  : recharge.status === "pending"
+                  ? "Pendente"
+                  : "Falhou";
+              const statusIcon =
+                recharge.status === "completed"
+                  ? "check-circle"
+                  : recharge.status === "pending"
+                  ? "clock"
+                  : "x-circle";
+
+              return `
+              <div class="recharge-item p-4 rounded-lg">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <div class="flex items-center mb-2">
+                      <i data-feather="${statusIcon}" class="w-5 h-5 ${statusClass} mr-2"></i>
+                      <span class="font-semibold text-yellow-800 dark:text-white">
+                        R$ ${parseFloat(recharge.amount)
+                          .toFixed(2)
+                          .replace(".", ",")}
+                      </span>
+                    </div>
+                    <div class="text-sm text-yellow-600 dark:text-yellow-400">
+                      <p><strong>Método:</strong> ${getPaymentMethodName(
+                        recharge.payment_method
+                      )}</p>
+                      <p><strong>Data:</strong> ${formatDate(
+                        recharge.created_at
+                      )}</p>
+                      ${
+                        recharge.transaction_id
+                          ? `<p class="text-xs mt-1 opacity-75">ID: ${recharge.transaction_id}</p>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <span class="${statusClass} text-sm font-medium">${statusText}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+            })
+            .join("");
+        }
+
+        feather.replace();
+      }
+
+      // Função para obter nome do método de pagamento
+      function getPaymentMethodName(method) {
+        const methods = {
+          cartao: "Cartão de Crédito",
+          pix: "PIX",
+          boleto: "Boleto Bancário",
+        };
+        return methods[method] || method;
+      }
+
+      // Função para formatar data
+      function formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      // Função para obter dados de exemplo (mock)
+      function getMockRechargeHistory() {
+        const stored = localStorage.getItem("mock_recharge_history");
+        if (stored) {
+          return JSON.parse(stored);
+        }
+
+        // Se não houver histórico, retornar array vazio
+        return [];
+      }
+
+      // Função para verificar se há histórico de recarga e exibir o item da sidebar
+      function checkRechargeHistoryVisibility() {
+        const history = getMockRechargeHistory();
+        const sidebarItem = document.getElementById("sidebarRechargeHistory");
+
+        if (history.length > 0) {
+          sidebarItem.classList.remove("hidden");
+        } else {
+          sidebarItem.classList.add("hidden");
+        }
+      }
+
+      // Função para criar dados de exemplo iniciais (apenas para simular o primeiro acesso)
+      // Não é mais usada, pois o histórico só aparece após a primeira recarga.
+      // Mantida apenas para referência.
+      function createInitialMockHistory() {
+        // Não cria dados iniciais, apenas garante que o localStorage está vazio
+        localStorage.setItem("mock_recharge_history", "[]");
+      }
+
+      // Função para carregar o perfil do usuário e verificar o status de admin
+      async function loadUserProfile() {
+        try {
+          const response = await fetch("/api/profile", {
+            method: "GET",
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const user = await response.json();
+            if (user.role === "admin") {
+              document
+                .getElementById("sidebarDrivers")
+                .classList.remove("hidden");
+              document
+                .getElementById("sidebarFleet")
+                .classList.remove("hidden");
+              document
+                .getElementById("adminCards")
+                .classList.remove("hidden");
+              loadDashboardStats();
+            }
+          } else if (response.status === 401) {
+            // Usuário não autenticado, redirecionar para login
+            window.location.href = "login.html";
+          }
+        } catch (error) {
+          console.error("Erro ao carregar perfil:", error);
+        }
+      }
+
+      // Função para carregar as estatísticas e esconder os skeletons
+      async function loadDashboardStats() {
+        // Mostrar skeletons
+        const elements = ['vehicles', 'drivers', 'routes'];
+        elements.forEach(id => {
+          document.getElementById(`stat-${id}`).classList.add('hidden');
+          document.getElementById(`skeleton-${id}`).classList.remove('hidden');
+        });
+
+        try {
+          // Promise.allSettled para não quebrar tudo se uma API falhar
+          const [vehiclesRes, driversRes, routesRes] = await Promise.allSettled([
+            fetch("/admin/vehicles", { method: "GET", credentials: "include" }),
+            fetch("/admin/drivers", { method: "GET", credentials: "include" }),
+            fetch("/api/map/routes", { method: "GET" }) // endpoints públicos ou acessíveis
+          ]);
+
+          // Atualizar frota
+          if (vehiclesRes.status === 'fulfilled' && vehiclesRes.value.ok) {
+            const data = await vehiclesRes.value.json();
+            document.getElementById('stat-vehicles').textContent = `${data.length} veículos cadastrados na frota atual.`;
+          } else {
+            document.getElementById('stat-vehicles').textContent = `Falha ao carregar frota.`;
+          }
+          
+          // Atualizar motoristas
+          if (driversRes.status === 'fulfilled' && driversRes.value.ok) {
+            const data = await driversRes.value.json();
+            document.getElementById('stat-drivers').textContent = `${data.length} motoristas ativos no sistema.`;
+          } else {
+            document.getElementById('stat-drivers').textContent = `Falha ao carregar motoristas.`;
+          }
+
+          // Atualizar rotas
+          if (routesRes.status === 'fulfilled' && routesRes.value.ok) {
+            const data = await routesRes.value.json();
+            // A API de rotas pode retornar um array de rotas dependendo da implementação em tracking.py
+            const routeCount = Array.isArray(data) ? data.length : 0;
+            if (routeCount > 0) {
+              document.getElementById('stat-routes').textContent = `${routeCount} linhas operando no momento.`;
+            } else {
+              document.getElementById('stat-routes').textContent = `Sistema de rotas funcionando com opções diversas de trajeto ao destino.`;
+            }
+          } else {
+            document.getElementById('stat-routes').textContent = `Sistema de rotas funcionando com opções diversas de trajeto ao destino.`;
+          }
+
+        } catch (e) {
+          console.error("Erro geral no loadDashboardStats:", e);
+        } finally {
+          // Esconder skeletons e mostrar as estatísticas
+          elements.forEach(id => {
+            document.getElementById(`skeleton-${id}`).classList.add('hidden');
+            document.getElementById(`stat-${id}`).classList.remove('hidden');
+          });
+        }
+      }
+
+      // Função para carregar o saldo do usuário
+      async function loadUserBalance() {
+        try {
+          const response = await fetch("/api/balance", {
+            method: "GET",
+            credentials: "include",
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            const balanceElement = document.getElementById("cardBalance");
+            const currentBalance = data.balance;
+            balanceElement.textContent = `R$ ${currentBalance
+              .toFixed(2)
+              .replace(".", ",")}`;
+
+            // Nova verificação de saldo baixo usando o sistema de notificações
+            if (window.NotificationSystem) {
+              window.NotificationSystem.checkLowBalance(currentBalance);
+            }
+          } else if (response.status === 401) {
+            // Usuário não autenticado, redirecionar para login
+            window.location.href = "login.html";
+          }
+        } catch (error) {
+          console.error("Erro ao carregar saldo:", error);
+        }
+      }
+
+      // Função para iniciar as verificações periódicas
+      function startBalanceUpdates() {
+        // Atualizar saldo a cada 30 segundos
+        setInterval(loadUserBalance, 30000);
+      }
+
+      // Função para verificar se houve recarga recente
+      function checkForRecentRecharge() {
+        // Verificar se há um parâmetro na URL indicando recarga
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get("recharge") === "success") {
+          // Mostrar notificação de sucesso
+          showRechargeNotification();
+          // Limpar o parâmetro da URL
+          window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname
+          );
+          // Atualizar saldo imediatamente
+          setTimeout(loadUserBalance, 1000);
+        }
+      }
+
+      // Função para mostrar notificação de recarga bem-sucedida
+      function showRechargeNotification() {
+        // Esta função não é mais necessária, pois a notificação é criada no backend
+        // e buscada pelo sistema de notificações.
+        // Apenas forçamos a atualização do saldo e a busca de notificações.
+        if (window.NotificationSystem) {
+          window.NotificationSystem.manager.fetchNotificationsFromAPI();
+        }
+      }
+
+      // Listener para quando a página ganha foco (usuário volta para a aba)
+      window.addEventListener("focus", function () {
+        loadUserBalance();
+      });
+
+      // Listener para mudanças no localStorage (comunicação entre abas)
+      window.addEventListener("storage", function (e) {
+        if (e.key === "recharge_completed") {
+          loadUserBalance();
+          checkRechargeHistoryVisibility(); // Atualizar visibilidade do histórico
+          // Forçar a busca de notificações para pegar a de recarga
+          if (window.NotificationSystem) {
+            window.NotificationSystem.manager.fetchNotificationsFromAPI();
+          }
+          localStorage.removeItem("recharge_completed");
+        }
+      });
+
+      // Listener para o evento de recarga concluída (disparado pela página de recarga)
+      window.addEventListener("rechargeCompleted", function () {
+        // Atualizar saldo imediatamente
+        loadUserBalance();
+        // Atualizar notificações
+        if (window.NotificationSystem) {
+          window.NotificationSystem.manager.fetchNotificationsFromAPI();
+        }
+        // Atualizar histórico de recarga
+        checkRechargeHistoryVisibility();
+      });
+
+      // Carregar saldo quando a página carregar
+      document.addEventListener("DOMContentLoaded", function () {
+        // Se não houver histórico mock, inicializar com array vazio para garantir que o item da sidebar fique oculto
+        if (!localStorage.getItem("mock_recharge_history")) {
+          localStorage.setItem("mock_recharge_history", "[]");
+        }
+
+        loadUserProfile(); // Carrega o perfil e verifica o admin
+        loadUserBalance();
+        startBalanceUpdates();
+        checkForRecentRecharge();
+        checkRechargeHistoryVisibility(); // Verificar visibilidade do histórico
+        // O sistema de notificações é inicializado automaticamente pelo script
+
+        // Adicionar listener para o evento de armazenamento (quando a recarga é concluída em outra página)
+        window.addEventListener("storage", function (e) {
+          if (e.key === "mock_recharge_history") {
+            checkRechargeHistoryVisibility();
+            loadRechargeHistory(); // Adicionar esta linha para recarregar o conteúdo do modal
+          }
+        });
+
+        // Atualizar ícones do Feather após carregar a página
+        setTimeout(() => feather.replace(), 100);
+      });
+    </script>
+{% endblock %}

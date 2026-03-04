@@ -1,0 +1,243 @@
+{% extends 'layouts/_base.html' %}
+
+{% block title %}Avaliação de Serviço - Mobilidade Urbana{% endblock %}
+{% block description %}Avalie sua experiência de viagem no BuzzApp. Sua opinião ajuda a melhorar nosso serviço.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .star {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 28px;
+  }
+  .star:hover { transform: scale(1.2); }
+  .star.active { color: #f59e0b; }
+  .star.inactive { color: #d1d5db; }
+  .dark .star.inactive { color: #4b5563; }
+
+  .rating-card {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(217, 119, 6, 0.05) 100%);
+    border-left: 4px solid #f59e0b;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dark .section-title { color: #f7fafc; }
+</style>
+{% endblock %}
+
+{% block content %}
+    {% include 'layouts/_sidebar.html' %}
+    {% include 'layouts/_header.html' %}
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 flex-grow">
+      <!-- Header Section -->
+      <div class="card-modern p-8 mb-8 text-center animate-slide-in-up">
+        <div class="mb-4">
+          <div class="w-16 h-16 mx-auto bg-gradient-to-br from-orange-100 to-yellow-100 dark:from-orange-900/20 dark:to-yellow-900/20 rounded-full flex items-center justify-center mb-4">
+            <i data-feather="smile" class="w-8 h-8 text-orange-600 dark:text-orange-400"></i>
+          </div>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Como foi sua experiência?</h2>
+        <p class="text-gray-600 dark:text-gray-400 text-lg">Sua avaliação nos ajuda a melhorar continuamente nossos serviços</p>
+      </div>
+
+      <!-- Rating Form -->
+      <div class="max-w-4xl mx-auto animate-slide-in-up" style="animation-delay: 0.1s;">
+        <!-- Overall Rating -->
+        <div class="card-modern p-8 mb-8">
+          <h3 class="section-title">
+            <i data-feather="award" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+            Avaliação Geral
+          </h3>
+          <div class="text-center">
+            <div class="flex justify-center gap-3 mb-4" id="overall-rating">
+              <i data-feather="star" class="w-10 h-10 star inactive" data-rating="1"></i>
+              <i data-feather="star" class="w-10 h-10 star inactive" data-rating="2"></i>
+              <i data-feather="star" class="w-10 h-10 star inactive" data-rating="3"></i>
+              <i data-feather="star" class="w-10 h-10 star inactive" data-rating="4"></i>
+              <i data-feather="star" class="w-10 h-10 star inactive" data-rating="5"></i>
+            </div>
+            <p class="text-lg font-semibold text-gray-900 dark:text-white" id="overall-text">Clique nas estrelas para avaliar</p>
+          </div>
+        </div>
+
+        <!-- Specific Ratings Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          {% for cat_id, cat_label, cat_icon in [
+            ('punctuality', 'Pontualidade', 'clock'),
+            ('cleanliness', 'Limpeza', 'shield'),
+            ('comfort', 'Conforto', 'heart'),
+            ('service', 'Motorista', 'user')
+          ] %}
+          <div class="card-modern p-6">
+            <h4 class="section-title">
+              <i data-feather="{{ cat_icon }}" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+              {{ cat_label }}
+            </h4>
+            <div class="flex justify-center gap-2 mb-3" id="{{ cat_id }}-rating">
+              {% for i in range(1, 6) %}
+              <i data-feather="star" class="w-8 h-8 star inactive" data-rating="{{ i }}"></i>
+              {% endfor %}
+            </div>
+            <p class="text-center text-sm text-gray-600 dark:text-gray-400" id="{{ cat_id }}-text">Não avaliado</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Trip Information -->
+        <div class="card-modern p-8 mb-8">
+          <h3 class="section-title">
+            <i data-feather="map-pin" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+            Informações da Viagem
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Linha</label>
+              <select id="bus_line" class="input-modern w-full">
+                <option value="">Selecione a linha</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Data da Viagem</label>
+              <input type="date" class="input-modern w-full" id="trip_date" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Horário</label>
+              <input type="time" class="input-modern w-full" id="trip_time" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="card-modern p-8 mb-8">
+          <h3 class="section-title">
+            <i data-feather="message-circle" class="w-5 h-5 text-orange-600 dark:text-orange-400"></i>
+            Comentários Adicionais
+          </h3>
+          <textarea id="comments" rows="4" class="input-modern w-full resize-none" placeholder="Conte-nos mais sobre sua experiência... (opcional)"></textarea>
+        </div>
+
+        <!-- Submit -->
+        <div class="flex gap-4">
+          <button onclick="submitRating()" class="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white py-3 px-6 rounded-xl font-semibold flex items-center justify-center gap-2 hover:shadow-lg transition-all hover:-translate-y-0.5">
+            <i data-feather="send" class="w-5 h-5"></i>
+            Enviar Avaliação
+          </button>
+          <button onclick="window.history.back()" class="flex-1 py-3 px-4 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-semibold rounded-xl hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const ratingTexts = { 1: "Muito Ruim", 2: "Ruim", 3: "Regular", 4: "Bom", 5: "Excelente" };
+
+  function setupRating(containerId, textId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const textEl = document.getElementById(textId);
+    const stars = container.querySelectorAll('.star');
+
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        const rating = parseInt(star.getAttribute('data-rating'));
+        stars.forEach((s, i) => {
+          s.classList.toggle('active', i < rating);
+          s.classList.toggle('inactive', i >= rating);
+        });
+        if (textEl) textEl.textContent = ratingTexts[rating];
+      });
+      star.addEventListener('mouseenter', () => {
+        const rating = parseInt(star.getAttribute('data-rating'));
+        stars.forEach((s, i) => { s.style.opacity = i < rating ? '0.7' : (s.classList.contains('active') ? '1' : '0.5'); });
+      });
+      star.addEventListener('mouseleave', () => {
+        stars.forEach(s => { s.style.opacity = '1'; });
+      });
+    });
+  }
+
+  setupRating('overall-rating', 'overall-text');
+  setupRating('punctuality-rating', 'punctuality-text');
+  setupRating('cleanliness-rating', 'cleanliness-text');
+  setupRating('comfort-rating', 'comfort-text');
+  setupRating('service-rating', 'service-text');
+
+  async function loadBusLines() {
+    try {
+      const res = await fetch('/api/routes', { credentials: 'include' });
+      if (!res.ok) return;
+      const lines = await res.json();
+      const sel = document.getElementById('bus_line');
+      lines.forEach(line => {
+        const opt = document.createElement('option');
+        opt.value = opt.textContent = `${line.route_number} - ${line.route_name}`;
+        sel.appendChild(opt);
+      });
+    } catch (e) { console.error('Erro ao carregar linhas:', e); }
+  }
+
+  function submitRating() {
+    const categories = ['overall', 'punctuality', 'cleanliness', 'comfort', 'service'];
+    const ratings = {};
+    categories.forEach(cat => {
+      ratings[cat] = document.querySelectorAll(`#${cat}-rating .star.active`).length;
+    });
+
+    if (ratings.overall === 0) {
+      if (typeof showGlobalNotification === 'function') {
+        showGlobalNotification('Por favor, forneça uma avaliação geral antes de enviar.', 'warning');
+      } else {
+        alert('Por favor, forneça uma avaliação geral antes de enviar.');
+      }
+      return;
+    }
+
+    const data = {
+      overall_rating: ratings.overall,
+      punctuality_rating: ratings.punctuality,
+      cleanliness_rating: ratings.cleanliness,
+      comfort_rating: ratings.comfort,
+      service_rating: ratings.service,
+      comments: document.getElementById('comments').value,
+      bus_line: document.getElementById('bus_line').value,
+      trip_date: document.getElementById('trip_date').value,
+      trip_time: document.getElementById('trip_time').value,
+    };
+
+    fetch('/api/submit-rating', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+      if (res.message) {
+        if (typeof showGlobalNotification === 'function') {
+          showGlobalNotification('Obrigado pela avaliação! Sua opinião é muito importante para nós.', 'success');
+        }
+        setTimeout(() => { window.location.href = '/dashboard.html'; }, 2000);
+      } else {
+        alert('Erro ao enviar avaliação: ' + (res.error || 'Erro desconhecido'));
+      }
+    })
+    .catch(e => { console.error(e); alert('Erro ao conectar com o servidor.'); });
+  }
+
+  document.addEventListener('DOMContentLoaded', loadBusLines);
+</script>
+{% endblock %}

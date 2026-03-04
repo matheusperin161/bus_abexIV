@@ -1,0 +1,670 @@
+{% extends "layouts/_base.html" %}
+
+{% block title %}Acompanhamento - Mobilidade Urbana{% endblock %}
+{% block description %}Acompanhe a localização do seu ônibus em tempo real no mapa com o BuzzApp.{% endblock %}
+
+{% block extra_css %}
+    <style>
+        #map {
+            height: 100%;
+            border-radius: 16px;
+        }
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+      /* Animações personalizadas */
+      @keyframes slideInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .animate-slide-in-up {
+        animation: slideInUp 0.6s ease-out;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .animate-pulse-slow {
+        animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      /* Card de linha */
+      .linha-card {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .linha-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.2);
+        border-color: #f59e0b;
+      }
+
+      .dark .linha-card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      .dark .linha-card:hover {
+        border-color: #f59e0b;
+        box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+      }
+
+      /* Modal moderno */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        animation: slideInUp 0.4s ease-out;
+      }
+
+      .dark .modal-content {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      /* Botão de horário */
+      .horario-item {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s ease;
+      }
+
+      .horario-item:hover {
+        transform: translateX(4px);
+        box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);
+      }
+
+      .dark .horario-item {
+        background: #4a5568;
+      }
+
+      .horario-btn {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+      }
+
+      .horario-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+      }
+
+      .horario-btn:active {
+        transform: scale(0.98);
+      }
+
+      /* Header moderno */
+      .header-gradient {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      }
+
+      .dark .header-gradient {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      }
+
+      /* Container do mapa */
+      .map-container-wrapper {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+      }
+
+      .dark .map-container-wrapper {
+        background: #2d3748;
+      }
+
+      /* Info panel */
+      .info-panel {
+        background: white;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 16px;
+      }
+
+      .dark .info-panel {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      .stop-info-card {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 400px;
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        z-index: 10;
+        display: none; /* Hidden by default */
+      }
+
+      .dark .stop-info-card {
+        background: #2d3748;
+        color: #f7fafc;
+      }
+
+      /* Estilo para labels de ETA nos marcadores */
+      .eta-label {
+        background: #16a34a;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: bold;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      }
+
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% include 'layouts/_sidebar.html' %}
+    {% include 'layouts/_header.html' %}
+
+    <!-- Main Content -->
+    <main id="main-content" class="container mx-auto px-4 py-8 flex-grow flex flex-col animate-slide-in-up">
+      <!-- Título e Descrição -->
+      <div class="mb-8">
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Linhas Disponíveis</h2>
+        <p class="text-gray-600 dark:text-gray-400">Selecione uma linha para acompanhar em tempo real a localização do ônibus</p>
+      </div>
+
+      <!-- Grid de Linhas -->
+      <div id="linhas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+        <!-- Linhas serão carregadas dinamicamente -->
+      </div>
+    </main>
+
+    <!-- Modal de Horários -->
+    <div id="horariosModal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="flex items-center justify-between mb-6">
+          <h2 id="linhaTitle" class="text-2xl font-bold text-gray-900 dark:text-white">Horários</h2>
+          <button
+            onclick="hideHorarios()"
+            class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+          >
+            <i data-feather="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="horario-item">
+            <div>
+              <p class="font-bold text-gray-900 dark:text-white">06:30</p>
+              <p class="text-xs text-gray-600 dark:text-gray-400">Manhã</p>
+            </div>
+            <button class="horario-btn" onclick="acompanharOnibus('01')">
+              Acompanhar
+            </button>
+          </div>
+
+          <div class="horario-item">
+            <div>
+              <p class="font-bold text-gray-900 dark:text-white">12:00</p>
+              <p class="text-xs text-gray-600 dark:text-gray-400">Meio-dia</p>
+            </div>
+            <button class="horario-btn" onclick="acompanharOnibus('01')">
+              Acompanhar
+            </button>
+          </div>
+
+          <div class="horario-item">
+            <div>
+              <p class="font-bold text-gray-900 dark:text-white">18:00</p>
+              <p class="text-xs text-gray-600 dark:text-gray-400">Tarde</p>
+            </div>
+            <button class="horario-btn" onclick="acompanharOnibus('01')">
+              Acompanhar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Container do Mapa -->
+    <div id="map-container" class="hidden flex-grow flex flex-col p-4">
+      <div class="mb-4 flex items-center justify-between">
+        <h2 id="map-title" class="text-2xl font-bold text-gray-900 dark:text-white">Acompanhamento do Ônibus</h2>
+        <button
+          onclick="voltarParaLinhas()"
+          class="p-2 rounded-full bg-yellow-500 hover:bg-yellow-600 text-white transition"
+          title="Voltar para Linhas"
+        >
+          <i data-feather="arrow-left" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="info-panel">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Status</p>
+            <p class="text-lg font-bold text-green-600 dark:text-green-400 flex items-center mt-1">
+              <span class="w-2 h-2 bg-green-600 rounded-full mr-2 animate-pulse"></span>
+              Em Rota
+            </p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Velocidade</p>
+            <p id="speed" class="text-lg font-bold text-gray-900 dark:text-white mt-1">-- km/h</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Próxima Parada</p>
+            <p id="next-stop" class="text-lg font-bold text-gray-900 dark:text-white mt-1">--</p>
+          </div>
+          <div>
+            <p class="text-xs text-gray-600 dark:text-gray-400 font-semibold uppercase">Tempo Estimado</p>
+            <p id="next-stop-eta" class="text-lg font-bold text-green-600 dark:text-green-400 mt-1">--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mapa -->
+      <div class="map-container-wrapper flex-grow relative">
+        <div id="map" style="height: 100%;"></div>
+        <div id="stop-info-card" class="stop-info-card">
+            <div class="flex items-center mb-2">
+                <i data-feather="map-pin" class="w-5 h-5 text-green-500 mr-2"></i>
+                <h3 id="stop-name" class="font-bold text-lg">Nome da Parada</h3>
+            </div>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Distância do ônibus: <span id="stop-distance">--</span></p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Tempo estimado: <span id="stop-eta">--</span></p>
+        </div>
+      </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+      feather.replace();
+
+      // Cores para as linhas
+      const lineColors = [
+        'from-yellow-400 to-orange-500',
+        'from-blue-400 to-blue-600',
+        'from-green-400 to-green-600',
+        'from-purple-400 to-purple-600',
+        'from-red-400 to-red-600',
+        'from-pink-400 to-pink-600',
+        'from-indigo-400 to-indigo-600',
+        'from-teal-400 to-teal-600'
+      ];
+
+      // Carregar linhas do banco de dados
+      async function loadBusLines() {
+        try {
+          const response = await fetch('/api/routes');
+          if (!response.ok) {
+            throw new Error('Erro ao carregar linhas');
+          }
+          
+          const routes = await response.json();
+          const linhasGrid = document.getElementById('linhas-grid');
+          linhasGrid.innerHTML = '';
+          
+          routes.forEach((route, index) => {
+            const colorClass = lineColors[index % lineColors.length];
+            const linhaCard = document.createElement('div');
+            linhaCard.className = 'linha-card';
+            linhaCard.onclick = () => showHorarios(route.route_number, route.route_name);
+            
+            linhaCard.innerHTML = `
+              <div class="flex items-start justify-between">
+                <div class="flex-grow">
+                  <div class="flex items-center mb-2">
+                    <div class="w-8 h-8 bg-gradient-to-br ${colorClass} rounded-full flex items-center justify-center text-white font-bold text-sm">${route.route_number}</div>
+                    <h3 class="font-bold text-gray-900 dark:text-white ml-3 text-lg">${route.route_name}</h3>
+                  </div>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 ml-11">${route.origin}</p>
+                </div>
+                <i data-feather="chevron-right" class="text-yellow-500 w-5 h-5"></i>
+              </div>
+            `;
+            
+            linhasGrid.appendChild(linhaCard);
+          });
+          
+          feather.replace();
+        } catch (error) {
+          console.error('Erro ao carregar linhas:', error);
+          const linhasGrid = document.getElementById('linhas-grid');
+          linhasGrid.innerHTML = '<p class="text-red-500 col-span-2 text-center">Erro ao carregar linhas de ônibus. Tente novamente mais tarde.</p>';
+        }
+      }
+
+      function showHorarios(linha, nome) {
+        document.getElementById("linhaTitle").textContent = `Horários - Linha ${linha} - ${nome}`;
+        document.getElementById("horariosModal").classList.remove("hidden");
+      }
+
+      function hideHorarios() {
+        document.getElementById("horariosModal").classList.add("hidden");
+      }
+
+      function acompanharOnibus(busId) {
+        hideHorarios();
+        document.getElementById("main-content").classList.add("hidden");
+        document.getElementById("map-container").classList.remove("hidden");
+        initMap(busId);
+        feather.replace();
+      }
+
+      function voltarParaLinhas() {
+        document.getElementById("main-content").classList.remove("hidden");
+        document.getElementById("map-container").classList.add("hidden");
+      }
+
+      // Carregar linhas quando a página carregar
+      document.addEventListener('DOMContentLoaded', loadBusLines);
+    </script>
+  
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script>
+        let map;
+        let busMarker;
+        let routePolyline;
+        let destinationMarker;
+        let stopMarkers = [];
+        let stopLabels = []; // Não será mais usado para labels automáticas
+        let currentBusId;
+        let googleMapsScript;
+        let animationInterval;
+
+        function initMap(busId) {
+            currentBusId = busId;
+            document.getElementById("map-title").textContent = `Acompanhamento do Ônibus ${busId}`;
+
+            const initialPosition = { lat: -27.10597, lng: -52.61336 }; 
+
+            if (!map) {
+                map = new google.maps.Map(document.getElementById("map"), {
+                    zoom: 15,
+                    center: initialPosition,
+                    styles: [
+                        {
+                            "featureType": "all",
+                            "elementType": "labels.text.fill",
+                            "stylers": [{"color": "#616161"}]
+                        }
+                    ]
+                });
+            } else {
+                map.setCenter(initialPosition);
+            }
+
+            if (busMarker) busMarker.setMap(null);
+            if (routePolyline) routePolyline.setMap(null);
+            if (destinationMarker) destinationMarker.setMap(null);
+            stopMarkers.forEach(marker => marker.setMap(null));
+            stopMarkers = [];
+            // Labels não são mais usadas automaticamente
+
+            busMarker = new google.maps.Marker({
+                position: initialPosition,
+                map: map,
+                title: `Ônibus ${busId} em Rota`,
+                icon: {
+                    url: "{{ url_for('static', filename='img/bus_auto.png') }}",
+                    scaledSize: new google.maps.Size(40, 40)
+                }
+            });
+
+            if (typeof socket === 'undefined') {
+                window.socket = io('http://' + document.domain + ':' + location.port + '/tracking');
+
+                socket.on('connect', () => {
+                    console.log('Conectado ao servidor de rastreamento em tempo real.');
+                });
+
+                socket.on('location_update', (data) => {
+                    if (data.bus_id == currentBusId) {
+                        console.log('Nova localização recebida:', data);
+                        const newPosition = new google.maps.LatLng(data.latitude, data.longitude);
+                        
+                        // Animar movimento do ônibus
+                        animateBusMovement(busMarker.getPosition(), newPosition);
+
+                        // Atualizar velocidade
+                        if (data.speed !== undefined) {
+                            document.getElementById('speed').textContent = `${data.speed.toFixed(1)} km/h`;
+                        }
+
+                        // Atualizar próxima parada
+                        if (data.next_stop) {
+                            document.getElementById('next-stop').textContent = data.next_stop.name;
+                            
+                            if (data.next_stop.eta_minutes !== undefined) {
+                                const etaText = data.next_stop.eta_minutes < 1 
+                                    ? 'Chegando' 
+                                    : `${Math.round(data.next_stop.eta_minutes)} min`;
+                                document.getElementById('next-stop-eta').textContent = etaText;
+                            }
+                            
+                            if (data.distance_to_stop !== undefined) {
+                                document.getElementById('stop-distance').textContent = `${Math.round(data.distance_to_stop)} metros`;
+                            }
+                        }
+
+                        // ETA das paradas será calculado apenas ao clicar no marcador
+                    }
+                });
+            }
+
+            fetchRoute(busId);
+        }
+
+        function animateBusMovement(startPos, endPos) {
+            if (!startPos || !endPos) return;
+
+            const steps = 50; // Número de passos da animação
+            const delay = 20; // Delay entre cada passo (ms)
+            let step = 0;
+
+            if (animationInterval) {
+                clearInterval(animationInterval);
+            }
+
+            animationInterval = setInterval(() => {
+                step++;
+                const progress = step / steps;
+                
+                // Interpolação linear entre posições
+                const lat = startPos.lat() + (endPos.lat() - startPos.lat()) * progress;
+                const lng = startPos.lng() + (endPos.lng() - startPos.lng()) * progress;
+                
+                const newPos = new google.maps.LatLng(lat, lng);
+                busMarker.setPosition(newPos);
+                
+                // Centralizar mapa suavemente
+                if (step % 10 === 0) {
+                    map.panTo(newPos);
+                }
+
+                if (step >= steps) {
+                    clearInterval(animationInterval);
+                }
+            }, delay);
+        }
+
+        // Função removida - ETA será calculado dinamicamente ao clicar no marcador
+
+        function fetchRoute(busId) {
+            fetch(`/api/route/${busId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.polyline) {
+                        const path = google.maps.geometry.encoding.decodePath(data.polyline);
+                        
+                        routePolyline = new google.maps.Polyline({
+                            path: path,
+                            geodesic: true,
+                            strokeColor: "#16a34a",
+                            strokeOpacity: 0.8,
+                            strokeWeight: 6,
+                            map: map,
+                        });
+
+                        const destinationPosition = path[path.length - 1];
+                        
+                        destinationMarker = new google.maps.Marker({
+                            position: destinationPosition,
+                            map: map,
+                            title: `Destino da Linha ${busId}`,
+                            icon: {
+                                url: "https://maps.google.com/mapfiles/ms/icons/flag.png",
+                                scaledSize: new google.maps.Size(32, 32)
+                            }
+                        });
+
+                        if (data.stop_points) {
+                            console.log('Pontos de parada recebidos:', data.stop_points);
+                            if (!map) {
+                                console.error('Erro: O objeto do mapa não está definido ao tentar adicionar marcadores de parada.');
+                                return;
+                            }
+                            data.stop_points.forEach((stop, index) => {
+                                const stopMarker = new google.maps.Marker({
+                                    position: { lat: stop.latitude, lng: stop.longitude },
+                                    map: map,
+                                    title: stop.name,
+                                    icon: {
+                                        url: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png',
+                                        scaledSize: new google.maps.Size(32, 32)
+                                    }
+                                });
+
+                                stopMarker.addListener('click', () => {
+                                    document.getElementById('stop-name').textContent = stop.name;
+                                    
+                                    // Calcular distância e tempo em relação à posição atual do ônibus
+                                    if (busMarker) {
+                                        const busPosition = busMarker.getPosition();
+                                        const stopPosition = new google.maps.LatLng(stop.latitude, stop.longitude);
+                                        
+                                        // Calcular distância em metros usando a biblioteca geometry do Google Maps
+                                        const distanceInMeters = google.maps.geometry.spherical.computeDistanceBetween(
+                                            busPosition,
+                                            stopPosition
+                                        );
+                                        
+                                        // Formatar distância
+                                        let distanceText;
+                                        if (distanceInMeters < 1000) {
+                                            distanceText = `${Math.round(distanceInMeters)} metros`;
+                                        } else {
+                                            distanceText = `${(distanceInMeters / 1000).toFixed(2)} km`;
+                                        }
+                                        
+                                        // Calcular tempo estimado (assumindo velocidade média de 30 km/h no trânsito urbano)
+                                        const averageSpeedKmH = 30;
+                                        const distanceInKm = distanceInMeters / 1000;
+                                        const etaMinutes = (distanceInKm / averageSpeedKmH) * 60;
+                                        
+                                        // Formatar tempo
+                                        let etaText;
+                                        if (etaMinutes < 1) {
+                                            etaText = 'Chegando agora';
+                                        } else if (etaMinutes < 60) {
+                                            etaText = `${Math.round(etaMinutes)} minutos`;
+                                        } else {
+                                            const hours = Math.floor(etaMinutes / 60);
+                                            const minutes = Math.round(etaMinutes % 60);
+                                            etaText = `${hours}h ${minutes}min`;
+                                        }
+                                        
+                                        // Atualizar interface
+                                        document.getElementById('stop-distance').textContent = distanceText;
+                                        document.getElementById('stop-eta').textContent = etaText;
+                                    }
+                                    
+                                    document.getElementById('stop-info-card').style.display = 'block';
+                                });
+
+                                stopMarkers.push(stopMarker);
+                            });
+                        }
+
+                    } else {
+                        console.error('Erro ao buscar rota:', data.error);
+                    }
+                })
+                .catch(error => console.error('Erro de rede ao buscar rota:', error));
+        }
+
+        function loadGoogleMapsAPI() {
+            if (!googleMapsScript) {
+                googleMapsScript = document.createElement('script');
+                googleMapsScript.src = `https://maps.googleapis.com/maps/api/js?key=AIzaSyDBGS1Qx2M6jWsgtRoT_dxkaB9-_-Wq0E8&callback=initMapWrapper&libraries=geometry`;
+                googleMapsScript.async = true;
+                googleMapsScript.defer = true;
+                document.head.appendChild(googleMapsScript);
+            }
+        }
+
+        function initMapWrapper() {
+            // Esta função wrapper é necessária para o callback da API do Google
+        }
+
+        // Carrega a API do Google Maps quando a página é carregada
+        window.onload = loadGoogleMapsAPI;
+    </script>
+{% endblock %}

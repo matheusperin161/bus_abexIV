@@ -1,0 +1,54 @@
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-yellow-400 via-yellow-500 to-orange-500 text-white shadow-2xl sticky top-0 z-40">
+      <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3 animate-slide-left">
+          {% if show_back_button %}
+          <button onclick="window.location.href='{{ back_url|default(url_for('views.dashboard')) }}'" class="p-2 rounded-full hover:bg-white/20 transition-all mr-1" title="Voltar">
+            <i data-feather="arrow-left" class="w-6 h-6"></i>
+          </button>
+          {% endif %}
+          <div class="bg-white/20 backdrop-blur-sm p-2 rounded-xl hover-scale transition-all hover:cursor-pointer" onclick="window.location.href='{{ header_link|default(url_for('views.dashboard')) }}'">
+            <i data-feather="{{ header_icon|default('bus') }}" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h1 class="text-2xl font-bold text-shadow">{{ header_title|default('Mobilidade Urbana') }}</h1>
+            <p class="text-xs text-yellow-100 opacity-90 font-medium">{{ header_subtitle|default('Painel de Controle') }}</p>
+          </div>
+        </div>
+        <div class="flex space-x-4 relative">
+          <!-- Botão de Alternância de Tema -->
+          <button id="theme-toggle" class="p-2.5 rounded-xl hover:bg-white/20 backdrop-blur-sm transition-all hover-scale" title="Alternar Tema">
+            <i data-feather="moon" class="w-6 h-6"></i>
+          </button>
+          
+          <!-- Botão de Notificações -->
+          <button id="notificationButton" class="p-2.5 rounded-xl hover:bg-white/20 backdrop-blur-sm transition-all hover-scale relative" title="Notificações">
+            <i data-feather="bell" class="w-6 h-6"></i>
+            <span id="notificationBadge" class="absolute top-0 right-0 block h-3 w-3 rounded-full ring-2 ring-yellow-500 bg-red-500 hidden"></span>
+          </button>
+          
+          <!-- Container de Notificações -->
+          <div id="notificationDropdown" class="absolute right-0 mt-12 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-xl z-50 hidden">
+            <div class="py-2">
+              <h3 class="text-lg font-semibold px-4 py-2 text-yellow-800 dark:text-white border-b dark:border-gray-700">
+                Notificações
+              </h3>
+              <div id="notificationList" class="max-h-80 overflow-y-auto">
+                <p class="text-gray-500 dark:text-gray-400 p-4 text-sm" id="noNotificationsMessage">
+                  Nenhuma notificação nova.
+                </p>
+              </div>
+              <div class="border-t dark:border-gray-700">
+                <button id="markAllAsRead" class="w-full text-center text-sm text-yellow-600 dark:text-yellow-400 hover:bg-yellow-50 dark:hover:bg-gray-700 py-2 transition">
+                  Marcar todas como lidas
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <button onclick="window.location.href='{{ url_for('views.profile') }}'" class="p-2.5 rounded-xl hover:bg-white/20 backdrop-blur-sm transition-all hover-scale" title="Perfil">
+            <i data-feather="user" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+    </header>

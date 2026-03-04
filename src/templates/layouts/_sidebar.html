@@ -1,0 +1,57 @@
+    <!-- Overlay para fechar sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Menu Toggle (Ícone de 3 barras) -->
+    <div class="menu-toggle" id="menuToggle">
+      <i data-feather="menu" class="w-6 h-6"></i>
+    </div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+      <!-- Gerenciar Motoristas (Visível apenas para Admin) -->
+      <a href="{{ url_for('views.add_driver') }}" class="sidebar-item hidden" id="sidebarDrivers">
+        <i data-feather="users"></i>
+        <span>Gerenciar Motoristas</span>
+      </a>
+
+      <!-- Gerenciar Frota (Visível apenas para Admin) -->
+      <a href="{{ url_for('views.add_vehicle') }}" class="sidebar-item hidden" id="sidebarFleet">
+        <i data-feather="truck"></i>
+        <span>Gerenciar Frota</span>
+      </a>
+
+      <!-- Histórico de Recarga -->
+      <a href="#" class="sidebar-item hidden" id="sidebarRechargeHistory">
+        <i data-feather="clock"></i>
+        <span>Histórico de Recarga</span>
+      </a>
+
+      <!-- Avaliação -->
+      <a href="{{ url_for('views.rating') }}" class="sidebar-item">
+        <i data-feather="star"></i>
+        <span>Avaliação</span>
+      </a>
+
+      <!-- Sair -->
+      <a href="#" class="sidebar-item" onclick="logout()">
+        <i data-feather="log-out"></i>
+        <span>Sair</span>
+      </a>
+    </nav>
+
+    <!-- Modal Histórico de Recargas Global -->
+    <div class="recharge-history-modal" id="rechargeHistoryModal">
+      <div class="recharge-history-content w-full max-w-2xl mx-4">
+        <div class="p-6 border-b dark:border-gray-700 flex justify-between items-center">
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Histórico de Recargas</h2>
+          <button id="closeRechargeHistory" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white transition">
+            <i data-feather="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+        <div class="p-6">
+          <div id="rechargeHistoryList" class="space-y-4 max-h-[60vh] overflow-y-auto">
+            <!-- Recharges will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
